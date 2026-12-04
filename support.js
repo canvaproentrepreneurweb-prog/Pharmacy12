@@ -13,6 +13,25 @@
   function notice(message = '', error = false) { $('notice').textContent = message; $('notice').classList.toggle('error', error); }
   function fail(error) {
     const raw = error?.message || '';
+    if (error?.code === 'invalid_credentials' || /Invalid login credentials/i.test(raw)) {
+      if (admin) {
+        notice('Unable to sign in. Check your email and password, or use Forgot password to reset it. Administrator accounts must be approved by the site owner.', true);
+        return;
+      }
+      notice('Unable to sign in. New to Biopep? Create an account to get started. Already registered? Reset your password.');
+      const create = element('button', 'Create an account', 'secondary');
+      create.type = 'button';
+      create.addEventListener('click', () => {
+        passwordMode = true; signup = true; $('password').value = '';
+        renderAuthMode(); notice('Choose a password to create your account. Your email address is already filled in.');
+        $('password').focus();
+      });
+      const recover = element('button', 'Reset password', 'text-button');
+      recover.type = 'button';
+      recover.addEventListener('click', () => $('forgot-password').click());
+      $('notice').append(document.createTextNode(' '), create, document.createTextNode(' '), recover);
+      return;
+    }
     const known = /Invalid login|Email not confirmed|rate limit|Password|already registered/i.test(raw);
     notice(known ? raw : 'Unable to complete this action. Check your connection and try again. If the problem persists, contact the site administrator.', true);
   }
