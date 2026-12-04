@@ -255,7 +255,15 @@
   });
   let recovering = location.hash.includes('type=recovery');
   const callback = new URLSearchParams(location.hash.slice(1));
-  if (callback.has('error') || new URLSearchParams(location.search).has('error')) notice('Sign-in was canceled or the link expired. Please try signing in again.', true);
+  const queryCallback = new URLSearchParams(location.search);
+  if (callback.has('error') || queryCallback.has('error')) {
+    const description = queryCallback.get('error_description') || callback.get('error_description') || '';
+    const code = queryCallback.get('error_code') || callback.get('error_code') || '';
+    const providerFailure = code === 'unexpected_failure' || /exchange external code/i.test(description);
+    notice(providerFailure
+      ? 'Google sign-in is temporarily unavailable. Please use email or a password below. Our team needs to check the Google sign-in configuration.'
+      : 'Sign-in was canceled or the link expired. Please try signing in again.', true);
+  }
   client.auth.onAuthStateChange((event, session) => {
     if (event === 'PASSWORD_RECOVERY') { recovering = true; clearInterval(timer); show('session-loading', false); show('auth-panel', false); show('workspace', false); show('recovery-panel', true); }
     if (event === 'SIGNED_OUT') reset();
