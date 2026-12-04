@@ -44,15 +44,4 @@ document.querySelectorAll('.filter').forEach((button) => {
   });
 });
 
-document.querySelectorAll('.telegram-link').forEach((link) => {
-  const product = link.dataset.product;
-  const message = product
-    ? `Hello Biopep Technologies, I would like more information about ${product}.`
-    : link.dataset.message;
-
-  if (message) {
-    link.href = `https://t.me/+12134373999?text=${encodeURIComponent(message)}`;
-  }
-});
-
 document.getElementById('year').textContent = new Date().getFullYear();

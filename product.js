@@ -19,12 +19,9 @@ if (!product) {
   const image = document.getElementById('product-image');
   image.src = product.image;
   image.alt = `${product.name} product image`;
-  const priceText = product.price ? ` ($${product.price} USD)` : '';
-  const message = `Hello Biopep Technologies, I would like more information about ${product.name}${priceText}.`;
-  document.getElementById('product-telegram').href = `https://t.me/+12134373999?text=${encodeURIComponent(message)}`;
-  document.querySelectorAll('.direct-telegram').forEach((link) => {
-    link.href = `https://t.me/+12134373999?text=${encodeURIComponent(message)}`;
-  });
+  const supportUrl = `support.html?product=${encodeURIComponent(product.name)}`;
+  document.getElementById('product-support').href = supportUrl;
+  document.querySelectorAll('.direct-support').forEach((link) => { link.href = supportUrl; });
 }
 
 document.getElementById('year').textContent = new Date().getFullYear();

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#103c35"><meta name="robots" content="noindex">
+  <title>Administration | Biopep Technologies</title>
+  <link rel="stylesheet" href="support.css">
+</head>
+<body data-mode="admin">
+  <header class="portal-header"><a class="brand" href="index.html">BIOPEP <small>TECHNOLOGIES</small></a><nav><a href="index.html#catalog">Back to catalog</a><a href="support.html">My messages</a></nav></header>
+  <main id="portal" class="portal">
+    <div class="page-heading"><p class="eyebrow">BIOPEP ADMINISTRATION</p><h1>A clear view of every conversation.</h1><p>Read customer requests, reply directly and keep each conversation moving.</p></div>
+    <p id="notice" class="notice" role="status" aria-live="polite"></p>
+    <section id="auth-panel" class="auth-card"><div class="auth-story"><span class="story-label">BIOPEP ADMINISTRATION</span><h2>Your team.<br>One workspace.</h2><p>Reply to customers, track requests and keep every conversation organized.</p><div class="story-preview" aria-hidden="true"><div class="preview-top"><span class="preview-avatar">B</span><div><strong>Biopep support</strong><small>Your conversation</small></div><span class="preview-tag">PRIVATE</span></div><div class="preview-bubble">Hi! How can we help with your research supplies?</div><div class="preview-bubble outgoing">I'd like to ask about a product.</div><div class="preview-composer">Your next conversation starts here.</div></div><ul class="story-benefits"><li>Pick up where you left off</li><li>Access your messages on any device</li><li>Access restricted to authorized staff</li></ul><p class="story-footnote">Research supplies. Human support.</p></div><div class="auth-content"><p class="eyebrow">TEAM ACCESS</p><h2 id="auth-title">Sign in to administration</h2><p class="auth-description">Use an account approved by the site owner.</p>
+    <button id="google-signin" type="button" class="google-button" disabled><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.5-.1-2.9-.4-4.3H24v8.2h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.9 6.1-15.2Z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 1.9-6.9 1.9-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20.4 20.4 0 0 0 24 44Z"/><path fill="#FBBC05" d="M12.6 27.5a12.3 12.3 0 0 1 0-7V15.2H5.8a20 20 0 0 0 0 17.6Z"/><path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.8-5.8A19.6 19.6 0 0 0 24 4 20.4 20.4 0 0 0 5.8 15.2l6.8 5.3C14.2 15.7 18.7 12.1 24 12.1Z"/></svg><span>Continue with Google</span></button><p id="google-note" class="method-note" role="status">Checking Google sign-in availability…</p>
+    <div class="auth-divider"><span>or continue with email</span></div>
+    <form id="auth-form"><label>Email address<input id="email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="you@example.com" required></label>
+    <div id="password-fields" hidden><label>Password<span class="password-wrap"><input id="password" type="password" minlength="8" maxlength="128" autocomplete="current-password"><button id="toggle-password" class="password-toggle" type="button" aria-label="Show password" aria-pressed="false">Show</button></span></label></div>
+    <button id="auth-submit" type="submit">Email me a sign-in link</button><p id="email-help" class="method-note">A sign-in link, sent straight to your inbox. No password to remember.</p>
+    <button id="password-mode" class="text-button" type="button">Use a password instead</button><button id="auth-switch" class="text-button" type="button" hidden>New here? Create an account</button><button id="forgot-password" class="text-button" type="button" hidden>Forgot password?</button></form>
+    <p class="auth-fineprint">Signing in does not grant administrator access.</p></div></section>
+    <section id="recovery-panel" class="auth-card" hidden><div><h2>Choose a new password</h2><p>Use at least eight characters.</p></div><form id="recovery-form"><label>New password<input id="new-password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><button type="submit">Save password</button></form></section>
+    <section id="workspace" hidden>
+      <div class="workspace-toolbar"><p id="identity"></p><button id="signout" class="secondary" type="button">Sign out</button></div>
+      <div class="workspace-grid">
+        <aside class="inbox"><div class="inbox-heading"><h2>Conversations</h2><button id="new-conversation" type="button">+ New</button></div><label id="filter-label" hidden>Filter by status<select id="status-filter"><option value="all">All conversations</option><option value="open">Open</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select></label><div id="conversation-list"></div></aside>
+        <section class="thread"><div id="thread-empty" class="empty-state"><span class="empty-icon">✉</span><h2>Your team, one message away.</h2><p>Select a conversation or start a new request.</p></div>
+          <form id="new-form" hidden><p class="eyebrow">NEW CONVERSATION</p><h2>How can we help?</h2><label>Subject<input id="subject" maxlength="120" required placeholder="Product information, availability…"></label><label>Product (optional)<input id="request-product" maxlength="180" readonly></label><label>Your message<textarea id="first-message" rows="6" maxlength="4000" required placeholder="Tell us what you need. Please do not include medical or payment details."></textarea></label><button type="submit">Send request</button></form>
+          <div id="thread-content" hidden><div class="thread-heading"><div><h2 id="thread-title"></h2><p id="thread-meta"></p></div><span id="thread-status" class="badge"></span></div><form id="status-form" class="status-bar" hidden><label>Request status<select id="request-status"><option value="open">Open</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select></label><button type="submit" class="secondary">Update status</button></form><div id="messages" class="messages" role="log" aria-label="Conversation messages" aria-live="polite"></div><form id="reply-form" class="reply-form"><label for="reply">Your reply</label><textarea id="reply" rows="3" maxlength="4000" required placeholder="Write a message…"></textarea><div class="reply-bottom"><small>Your conversation updates automatically.</small><button type="submit">Send message</button></div></form></div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer class="portal-footer">Biopep Technologies · Private customer support <a href="admin.html">Administration</a></footer>
+  <script src="support-config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="support.js"></script>
+</body></html>

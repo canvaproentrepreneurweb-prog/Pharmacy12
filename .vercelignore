@@ -5,3 +5,13 @@ produits/
 mobile-home.png
 mobile-home-fixed.png
 mobile-home-final.png
+
+supabase/
+INSTALLATION.md
+prepare.py
+test-database.mjs
+node_modules/
+
+surprimer/
+GOOGLE-LOGIN.md
+motion-demo/
