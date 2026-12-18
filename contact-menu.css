@@ -1,0 +1,24 @@
+.contact-launcher{border:0;cursor:pointer;font:inherit;z-index:1001!important;bottom:max(24px,env(safe-area-inset-bottom))!important}
+.contact-launcher:focus-visible,.contact-options a:focus-visible,.contact-close:focus-visible{outline:3px solid #38a9e6;outline-offset:4px}
+.contact-options{position:fixed;z-index:1002;right:24px;bottom:100px;width:370px;max-width:calc(100vw - 32px);padding:24px;background:#fff;border:1px solid #dcece5;border-radius:24px;box-shadow:0 20px 75px #073b2c30;color:#143e34;font-family:inherit;text-align:left}
+.contact-options[hidden]{display:none!important}
+.contact-menu-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:22px}
+.contact-eyebrow{font-size:10px;font-weight:700;letter-spacing:.15em;color:#00865b}
+.contact-menu-heading h2{font-family:inherit;font-weight:700;font-size:30px;line-height:1.15;letter-spacing:-.04em;margin:9px 0 7px}
+.contact-menu-heading p{font-size:13px;color:#63796f;margin:0;line-height:1.5}
+.contact-close{display:grid;place-items:center;width:32px;height:32px;flex-shrink:0;border:0;border-radius:50%;background:#f0f6f3;color:#486458;font-size:24px;cursor:pointer}
+.contact-choice{display:flex;align-items:center;gap:12px;padding:17px 14px;border:1px solid #c9e8da;border-radius:15px;text-decoration:none;color:#164b3e;background:#f0faf5;transition:background .15s,transform .15s;margin-top:11px}
+.contact-choice:hover{background:#e2f5eb;transform:translateY(-2px)}
+.contact-choice-icon{display:grid;place-items:center;width:40px;height:40px;flex-shrink:0;border-radius:12px;background:#00875b;color:white}
+.contact-choice-icon svg{width:23px;height:23px}
+.contact-choice strong{display:block;font-size:14px;line-height:1.4}
+.contact-choice small{display:block;font-size:11px;line-height:1.5;margin-top:4px;color:#536e61}
+.contact-arrow{margin-left:auto;font-size:20px}
+.contact-telegram{background:#f0f8ff;border-color:#d1e8fa;color:#155d8a}
+.contact-telegram:hover{background:#e2f2ff}
+.contact-telegram .contact-choice-icon{background:#249bd7}
+.contact-telegram small{color:#57748a}
+.contact-menu-footnote{margin:18px 0 0;text-align:center;font-size:10px;line-height:1.5;color:#78897f}
+@media(max-width:480px){.contact-options{right:16px;bottom:calc(88px + env(safe-area-inset-bottom));padding:21px;width:calc(100vw - 32px);box-sizing:border-box;max-height:calc(100dvh - 115px);overflow:auto}.contact-launcher{right:16px!important}}
+@media(prefers-reduced-motion:reduce){.contact-choice{transition:none}}
+
