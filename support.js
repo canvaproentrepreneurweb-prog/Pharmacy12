@@ -167,21 +167,6 @@
     const hint = localStorage.getItem('biopep-login-hint');
     if (hint) { $('email').value = hint; passwordMode = true; renderAuthMode(); }
   } catch { /* Private browsing or disabled local storage. */ }
-  // Only offer Google when the project actually has the provider enabled.
-  fetch(`${config.supabaseUrl.replace(/\/$/, '')}/auth/v1/settings`, { headers: { apikey: config.publishableKey }, signal: AbortSignal.timeout(10000) })
-    .then(async (response) => { if (!response.ok) throw new Error('Settings unavailable'); return response.json(); })
-    .then((settings) => {
-      const enabled = settings.external?.google === true;
-      $('google-signin').disabled = !enabled;
-      $('google-note').textContent = enabled ? '' : 'Google sign-in is not available yet. Please use email below.';
-    }).catch(() => { $('google-note').textContent = 'Google sign-in could not be loaded. Please use email below.'; });
-  $('google-signin').addEventListener('click', async () => {
-    $('google-signin').disabled = true; notice();
-    try {
-      checked(await client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: returnUrl } }));
-    } catch (error) { fail(error); }
-    finally { $('google-signin').disabled = false; }
-  });
   function renderAuthMode() {
     show('password-fields', passwordMode); $('password').required = passwordMode;
     show('auth-switch', passwordMode && !admin); show('forgot-password', passwordMode && !signup);
@@ -257,12 +242,7 @@
   const callback = new URLSearchParams(location.hash.slice(1));
   const queryCallback = new URLSearchParams(location.search);
   if (callback.has('error') || queryCallback.has('error')) {
-    const description = queryCallback.get('error_description') || callback.get('error_description') || '';
-    const code = queryCallback.get('error_code') || callback.get('error_code') || '';
-    const providerFailure = code === 'unexpected_failure' || /exchange external code/i.test(description);
-    notice(providerFailure
-      ? 'Google sign-in is temporarily unavailable. Please use email or a password below. Our team needs to check the Google sign-in configuration.'
-      : 'Sign-in was canceled or the link expired. Please try signing in again.', true);
+    notice('Sign-in was canceled or the link expired. Please try signing in again.', true);
   }
   client.auth.onAuthStateChange((event, session) => {
     if (event === 'PASSWORD_RECOVERY') { recovering = true; clearInterval(timer); show('session-loading', false); show('auth-panel', false); show('workspace', false); show('recovery-panel', true); }
