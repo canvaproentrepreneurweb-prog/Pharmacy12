@@ -1,17 +1,10 @@
-US Peptide Pharmacy _ Online Pharmacy.html
-US Peptide Pharmacy _ Online Pharmacy_files/
-produits/
+.env*
+*.sqlite*
+__pycache__/
+.git/
+dist/
 .edge-mobile-profile/
-mobile-home.png
-mobile-home-fixed.png
-mobile-home-final.png
-
-supabase/
-INSTALLATION.md
-prepare.py
-test-database.mjs
-node_modules/
-
-surprimer/
-GOOGLE-LOGIN.md
 motion-demo/
+produits/
+US Peptide Pharmacy _ Online Pharmacy_files/
+US Peptide Pharmacy _ Online Pharmacy.html

@@ -1,17 +1,27 @@
 {
-  "cleanUrls": true,
-  "trailingSlash": false,
+  "framework": null,
+  "buildCommand": "node build.cjs",
+  "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/products/:slug", "destination": "/product?slug=:slug" }
-  ],
-  "headers": [
     {
-      "source": "/(.*)",
-      "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
-      ]
+      "source": "/api/:action(catalog|config|me|login|register|logout|threads|thread-status|messages|seen|product)",
+      "destination": "/api/gateway?_action=:action"
+    },
+    {
+      "source": "/catalog-image/:id",
+      "destination": "/api/gateway?_image=:id"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/support",
+      "destination": "/support.html"
+    },
+    {
+      "source": "/products/:slug",
+      "destination": "/product.html?slug=:slug"
     }
   ]
 }

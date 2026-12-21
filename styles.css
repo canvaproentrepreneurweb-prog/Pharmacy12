@@ -278,3 +278,131 @@ body { background: #fbfdfb; }
   .trust-grid{padding-inline:16px}.trust-grid>div,.trust-grid>div:first-child{padding-inline:4px}
   .product-card{grid-template-columns:40% 60%}.product-info{padding:14px 12px}.product-info>p{display:none}
 }
+
+.product-grid {display:block;min-width:0}
+.catalog-category {margin-bottom:24px;min-width:0}
+.catalog-category-title {margin:0 0 12px;font-size:clamp(1.2rem,3vw,1.65rem)}
+.catalog-shelf {display:grid;grid-auto-flow:column;grid-auto-columns:clamp(180px,23%,265px);gap:14px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;padding:3px 3px 12px}
+.catalog-shelf .product-card {display:flex;flex-direction:column;min-width:0;scroll-snap-align:start}
+.catalog-shelf .product-image {display:block;height:auto;aspect-ratio:1}
+.catalog-shelf .product-info {flex:1;display:flex;flex-direction:column}
+.catalog-shelf .product-action {margin-top:auto}
+@media(max-width:600px) {
+  .catalog-shelf {grid-auto-columns:min(64vw,225px);gap:10px}
+}
+
+.catalog-rail {position:relative;min-width:0}
+.catalog-next {position:absolute;z-index:4;right:6px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:42px;height:42px;padding:0 0 4px;border:1px solid rgba(16,60,53,.24);border-radius:50%;background:rgba(255,255,255,.73);backdrop-filter:blur(5px);color:#153e35;font:700 30px/1 system-ui;cursor:pointer;box-shadow:0 2px 8px #173b3026}
+.catalog-next[hidden] {display:none}
+.catalog-next:is(:hover,:focus-visible) {background:rgba(255,255,255,.96)}
+.catalog-next:focus-visible {outline:2px solid #153e35;outline-offset:2px}
+
+.catalog-search {margin-top:24px;max-width:36rem}
+.catalog-search label {display:block;font-weight:700;margin-bottom:6px}
+.catalog-search input {width:100%;padding:12px 15px;border:1px solid #8fa9a0;border-radius:12px;color:#153e35;background:#fff;font:inherit}
+.catalog-search input:focus-visible,.catalog-view-all:focus-visible {outline:2px solid #176d52;outline-offset:2px}
+.catalog-search p:not(:empty) {margin-top:8px}
+.catalog-search+.filter-row {margin-top:20px}
+.catalog-category-heading {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.catalog-category-heading .catalog-category-title {margin:0}
+.catalog-view-all {border:1px solid #8fa9a0;border-radius:999px;background:#fff;color:#153e35;padding:7px 13px;font:inherit;cursor:pointer}
+.catalog-expanded {grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));overflow:visible}
+@media(max-width:600px) {
+  .announcement {flex-wrap:wrap}
+  .catalog-expanded {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .catalog-expanded .product-info {padding:12px}
+}
+
+.biopep-home {background:#fff;color:#101d26}
+.biopep-home .site-header {position:relative;padding:0;background:#fff}
+.biopep-home .nav-wrap {width:min(1200px,calc(100% - 64px));min-height:94px;height:auto;padding:0;border:0;border-radius:0;box-shadow:none;background:none;gap:24px}
+.biopep-home .brand-mark {background:none;color:#087346}
+.biopep-home .brand-copy strong {color:#101d26;letter-spacing:-.045em;font-size:1.65rem}
+.biopep-home .brand-copy small {color:#43505a;text-transform:none;letter-spacing:0;font-size:.85rem}
+.biopep-home .main-nav {margin-inline-start:auto}
+.home-intro.hero {background:#fff;overflow:hidden}
+.home-intro.hero::before,.home-intro.hero::after {display:none}
+.home-intro-grid {position:relative;isolation:isolate;min-height:min(670px,75vh);display:grid;align-items:center;width:min(1200px,calc(100% - 64px))}
+.home-intro-copy {position:relative;z-index:1;max-width:59%;padding:70px 0 100px}
+.home-kicker {font-size:.78rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;margin:0 0 26px}
+.home-intro.hero h1 {font-size:clamp(46px,6.7vw,92px);line-height:1;letter-spacing:-.07em;color:#101d26;max-width:none;margin:0}
+.home-intro.hero h1 em {color:#05633e}
+.home-intro-description {max-width:30ch;margin:24px 0 29px;font-size:clamp(1rem,1.65vw,1.25rem);line-height:1.5;color:#414c54}
+.home-primary.button {background:#057244;color:#fff;min-height:52px;border-radius:9px;gap:20px}
+.home-primary.button:hover {background:#045634}
+.home-intro-photo {position:absolute;z-index:0;right:clamp(-150px,-8vw,-32px);top:50%;transform:translateY(-51%);width:min(67vw,760px);max-width:none;height:auto;pointer-events:none}
+.biopep-home .catalog {padding-block:clamp(44px,6vw,86px);background:#fafbf9;border-top:1px solid #e7ece8}
+.catalog-heading,.home-information h2 {font-size:clamp(1.6rem,3.5vw,2.4rem);line-height:1.1;letter-spacing:-.05em}
+.home-information {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;padding-block:clamp(40px,6vw,80px)}
+.home-information p {margin-top:12px;max-width:43ch;color:#414c54}
+.home-footer {border-top:1px solid #e7ece8;padding-block:24px;color:#414c54;font-size:.85rem}
+.home-footer .shell {display:flex;gap:12px 24px;align-items:baseline;flex-wrap:wrap}
+.home-footer nav {display:flex;gap:16px}
+.home-footer nav a {text-decoration:underline}
+@media(max-width:760px) {
+  .biopep-home .nav-wrap {width:calc(100% - 36px);min-height:66px;gap:12px}
+  .biopep-home .menu-toggle {order:3;margin-left:auto}
+  .biopep-home .main-nav {top:66px}
+  .home-intro-grid {width:calc(100% - 36px);min-height:0;overflow:visible}
+  .home-intro-copy {max-width:none;padding:44px 0 0}
+  .home-kicker {margin-bottom:18px}
+  .home-intro.hero h1 {font-size:clamp(44px,10vw,70px)}
+  .home-intro-description {margin:16px 0 20px}
+  .home-intro-photo {position:relative;top:auto;right:auto;transform:none;justify-self:end;width:min(95%,460px);margin:-6px -18px -18px 0}
+  .home-information {grid-template-columns:1fr}
+}
+
+.biopep-home .catalog {background:#fff}
+.biopep-home .catalog-search {max-width:none;margin-top:0}
+.catalog-search .catalog-heading {font-size:clamp(1.65rem,4vw,3rem);margin-bottom:clamp(14px,3vw,30px)}
+.catalog-search .catalog-heading label {margin:0}
+.catalog-search-bar {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:7px;border:1px solid #bfd1cb;border-radius:16px;background:#fff}
+.catalog-search-icon {width:17px;height:17px;border:2px solid #05633e;border-radius:50%;position:relative;margin-inline:8px 3px}
+.catalog-search-icon::after {content:"";position:absolute;width:8px;height:2px;background:#05633e;right:-6px;bottom:-3px;rotate:45deg}
+.catalog-search-bar input {border:0;padding:8px 0;min-width:0}
+.catalog-search-bar button,.biopep-home .catalog-shelf .product-price-link {background:#006338;color:#fff;border:0;border-radius:11px;font:inherit;font-weight:750;min-height:44px;padding:8px 18px;cursor:pointer}
+.biopep-home .filter-row {border-bottom:1px solid #d2dfdb;padding-bottom:18px;gap:8px clamp(8px,2vw,24px)}
+.biopep-home .filter {border:0;font-size:clamp(.8rem,1.4vw,1rem);color:#101d26}
+.biopep-home .filter:is(.active,:hover) {color:white;background:#006338}
+.biopep-home .catalog-category-heading {margin-bottom:18px}
+.biopep-home .catalog-category-title {font-size:clamp(1.5rem,3vw,2.5rem)}
+.biopep-home .catalog-view-all {padding:5px 0;border:0;text-decoration:underline;text-underline-offset:4px;color:#006338;font-weight:700}
+.biopep-home .catalog-shelf {gap:16px;grid-auto-columns:calc((100% - 32px)/3)}
+.biopep-home .catalog-expanded {grid-template-columns:repeat(3,minmax(0,1fr))}
+.biopep-home .catalog-shelf .product-card {border:1px solid #dbe9e3;border-radius:17px;box-shadow:none;background:#fff;transform:none}
+.biopep-home .catalog-shelf .product-image {background:#edf6f1;aspect-ratio:1}
+.biopep-home .catalog-shelf .product-image img {width:100%;height:100%;object-fit:contain}
+.biopep-home .catalog-shelf .product-info {padding:clamp(12px,2vw,22px);gap:6px}
+.biopep-home .catalog-shelf h4 {font-size:clamp(1rem,2.2vw,1.55rem);line-height:1.15;overflow-wrap:anywhere}
+.biopep-home .catalog-shelf .product-info p {display:block;min-height:0;margin:0 0 10px;color:#43534d;font-size:.9rem}
+.biopep-home .catalog-shelf .product-price-link {display:flex;align-items:center;justify-content:center;gap:6px;margin: auto 0 0;line-height:1.2;text-align:center}
+.biopep-home .catalog-shelf .product-price-link :is(strong,small) {color:inherit}
+@media(max-width:650px) {
+  .biopep-home .catalog-shelf {grid-auto-columns:min(69vw,275px);gap:12px}
+  .biopep-home .catalog-expanded {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .catalog-search-bar {gap:8px}
+  .catalog-search-bar button {padding-inline:10px;font-size:.85rem}
+  .biopep-home .catalog-shelf .product-price-link {padding-inline:7px}
+}
+
+.biopep-home .catalog-shelf .product-image {
+  background:#f1f5f3;
+}
+.biopep-home .catalog-shelf .product-image img {
+  display:block;
+  padding:0;
+  object-fit:cover;
+}
+
+.home-information-wrap {background:radial-gradient(ellipse at 100% 0%,#d8f1e5 0%,transparent 37%),radial-gradient(ellipse at 0% 100%,#e0f4eb 0%,transparent 31%),#fff}
+.home-information {display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(26px,6vw,66px)}
+.home-info-copy p {max-width:70ch}
+.home-footer .shell {display:grid;gap:18px;padding-inline-end:clamp(12px,6vw,80px)}
+.home-footer-identity,.home-footer-brand {display:flex;align-items:center;flex-wrap:wrap;gap:9px 18px}
+.home-footer-brand {gap:4px;color:#101d26;font-size:1.45rem;font-weight:850;letter-spacing:-.04em}
+.home-footer-brand .brand-mark {width:34px;height:34px}
+.home-footer-brand .brand-mark svg {width:100%}
+.home-footer-notice {display:flex;align-items:flex-start;gap:12px;max-width:80ch}
+.home-footer-notice span {display:grid;place-items:center;flex:none;width:22px;height:22px;border:1.5px solid currentColor;border-radius:50%;color:#087344;font-weight:800}
+.biopep-home .floating-support {width:54px;height:54px;padding:0;display:grid;place-items:center;border-radius:50%;background:#087344;color:#fff}
+.biopep-home .floating-support span {display:none}
