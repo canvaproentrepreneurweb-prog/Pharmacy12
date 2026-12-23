@@ -79,12 +79,15 @@ def init():
         create table if not exists thread_status(customer text primary key references accounts(phone), through_id integer not null);
         create table if not exists product_images(id text primary key, mime text not null, bytes blob not null);
         create table if not exists products(slug text primary key, data text not null);
+        create table if not exists chat_images(id text primary key, customer text references accounts(phone), mime text not null, bytes blob not null);
         """)
         from push import setup
         setup(db)
         columns = {row["name"] for row in db.execute("pragma table_info(messages)")}
         if "product_ref" not in columns:
             db.execute("alter table messages add column product_ref text not null default ''")
+        if "image_id" not in columns:
+            db.execute("alter table messages add column image_id text not null default ''")
 
 def provision():
     from argparse import ArgumentParser
@@ -165,7 +168,7 @@ class Server(BaseHTTPRequestHandler):
                 if self.headers.get('Origin') != expected_origin or self.headers.get_content_type() != 'application/json':
                     raise Invalid('forbidden', 403)
                 length = int(self.headers.get('Content-Length', 0))
-                if not 0 < length <= (2_850_000 if url.path == '/api/product' else 32768):
+                if not 0 < length <= (2_850_000 if url.path in {'/api/product','/api/messages'} else 32768):
                     raise Invalid('invalid')
                 payload = json.loads(self.rfile.read(length))
                 if not isinstance(payload, dict):
@@ -175,6 +178,14 @@ class Server(BaseHTTPRequestHandler):
             with closing(connect()) as db, db:
                 user = db.execute("""select a.phone, a.admin from accounts a join sessions s using(phone)
                                   where s.token=? and s.expires>?""", (token,int(time.time()))).fetchone()
+                if not post and url.path == '/api/chat-image':
+                    if not user:
+                        raise Invalid('credentials',401)
+                    picture = db.execute('select * from chat_images where id=?',(parse_qs(url.query).get('id',[''])[0],)).fetchone()
+                    if not picture or not (user['admin'] or picture['customer'] == user['phone']):
+                        raise Invalid('notFound',404)
+                    self.send_data(bytes(picture['bytes']),picture['mime'])
+                    return
                 result, cookie = self.api(db, url.path[5:], post, payload, parse_qs(url.query), user, token)
             if self.push_message:
                 try:
@@ -278,10 +289,18 @@ class Server(BaseHTTPRequestHandler):
                 raise Invalid('notFound', 404)
             if post:
                 body = field(data, 'body', 4000)
-                if not body:
+                picture_data = data.get('picture','')
+                if not body and not picture_data:
                     raise Invalid('invalid')
-                db.execute('insert into messages(customer,sender,body,product,product_ref) values (?,?,?,?,?)',
-                           (customer,phone,body,field(data,'product',180),field(data,'ref',150)))
+                product = field(data,'product',180)
+                product_ref = field(data,'ref',150)
+                image_id = ''
+                if picture_data:
+                    picture,mime = decode_image(picture_data)
+                    image_id = secrets.token_hex(16)
+                    db.execute('insert into chat_images values (?,?,?,?)',(image_id,customer,mime,picture))
+                db.execute('insert into messages(customer,sender,body,product,product_ref,image_id) values (?,?,?,?,?,?)',
+                           (customer,phone,body,product,product_ref,image_id))
                 product = field(data,'product',180)
                 if not product:
                     previous = db.execute("select product from messages where customer=? and product<>'' order by id desc limit 1",(customer,)).fetchone()
@@ -339,6 +358,20 @@ def field(data, key, max_length, trim=True):
     if not isinstance(value, str) or len(value) > max_length:
         raise Invalid('invalid')
     return value.strip() if trim else value
+
+def decode_image(encoded):
+    try:
+        picture = base64.b64decode(encoded,validate=True)
+    except (ValueError,TypeError,binascii.Error):
+        raise Invalid('invalidImage')
+    if not picture or len(picture)>2_000_000:
+        raise Invalid('invalidImage')
+    mime = next((kind for signature,kind in [(b'\xff\xd8\xff','image/jpeg'),(b'\x89PNG\r\n\x1a\n','image/png')] if picture.startswith(signature)),None)
+    if mime is None and picture.startswith(b'RIFF') and picture[8:12]==b'WEBP':
+        mime = 'image/webp'
+    if mime is None:
+        raise Invalid('invalidImage')
+    return picture,mime
 
 if __name__ == '__main__':
     import sys

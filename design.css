@@ -1,0 +1,119 @@
+/* Local design refinement: natural greens, quiet surfaces and useful feedback. */
+:root {
+  --ink: #18392e;
+  --forest: #285e47;
+  --forest-2: #194431;
+  --muted: #596d62;
+  --paper: #fcfdfb;
+  --mint-light: #eef5ee;
+  --line: #dde7df;
+  --shadow: 0 8px 24px #2043330a;
+}
+body {background:var(--paper);color:var(--ink)}
+button,a,input,textarea,select {-webkit-tap-highlight-color:transparent}
+:is(a,button,input,textarea,select):focus-visible {outline:2px solid #447d5f;outline-offset:4px}
+button,a {touch-action:manipulation}
+.biopep-home,.biopep-home .site-header,.home-intro.hero {background:#fff}
+.site-header {backdrop-filter:none}
+.biopep-home .brand-mark,.biopep-home .home-footer-notice span {color:var(--forest)}
+.biopep-home .home-intro.hero h1,.product-page h1,.chat-heading h1 {color:#18372c}
+.biopep-home .home-intro.hero h1 em {color:var(--forest)}
+.home-kicker,.product-page .eyebrow {color:#54715e}
+.home-intro-description,.home-information p {color:var(--muted);line-height:1.65}
+.biopep-home .home-primary.button,.button-dark,
+.catalog-search-bar button,.biopep-home .catalog-shelf .product-price-link,
+.biopep-home .filter.active,.pwa-install button,.pwa-guide button,
+.product-page .contact-launcher,.biopep-home .floating-support {background:var(--forest);color:#fff}
+.home-primary.button,.product-page .detail-actions .button {border-radius:12px}
+.button {transition:background-color 160ms ease,box-shadow 160ms ease,transform 160ms ease}
+.button:hover {transform:none}
+.button:active,.pwa-install button:active,.pwa-guide button:active {transform:translateY(1px)}
+.biopep-home .catalog {border-top:1px solid #edf1eb;padding-block:clamp(40px,6vw,76px)}
+.catalog-search-bar {border-color:#cfddd1;border-radius:14px;box-shadow:none;transition:border-color 160ms ease,box-shadow 160ms ease}
+.catalog-search-bar:focus-within {border-color:#6d9779;box-shadow:0 0 0 3px #5f926314}
+.catalog-search-icon {border-color:var(--forest)}
+.catalog-search-icon::after {background:var(--forest)}
+.catalog-search-bar input:focus-visible {outline:none}
+.biopep-home .filter-row {border-color:var(--line);gap:8px 12px}
+.biopep-home .filter {color:#526756;min-height:44px;transition:background-color 160ms ease,color 160ms ease}
+.biopep-home .filter:hover {background:#edf4ed;color:#285e47}
+.biopep-home .filter.active:hover {background:var(--forest);color:#fff}
+.biopep-home .catalog-category-title {color:#233f30;letter-spacing:-.04em}
+.biopep-home .catalog-view-all {color:var(--forest);min-height:44px;text-decoration-thickness:1px}
+.biopep-home .catalog-shelf .product-card {border-color:#e0e8df;border-radius:16px;overflow:hidden;box-shadow:none;transition:border-color 160ms ease,box-shadow 160ms ease}
+.biopep-home .catalog-shelf .product-image {background:#f1f5ef}
+.biopep-home .catalog-shelf .product-info {padding:clamp(14px,2vw,22px)}
+.biopep-home .catalog-shelf h4 {color:#203c2c;line-height:1.25;letter-spacing:-.025em}
+.biopep-home .catalog-shelf .product-info p {color:#61715f;line-height:1.45}
+.biopep-home .catalog-shelf .product-price-link {font-weight:650;border-radius:10px;transition:background-color 160ms ease}
+.catalog-next {color:var(--forest);border:1px solid #dce7da;background:#fffffff2;box-shadow:0 3px 12px #263d2410;min-width:44px;min-height:44px}
+#catalog-results:not(:empty) {color:var(--muted);font-size:.9rem;margin:12px 0}
+.home-information-wrap {background:linear-gradient(145deg,#f7faf5,#fff 65%)}
+.home-information h2 {color:#244432}
+.home-footer {border-color:var(--line);color:var(--muted)}
+.contact-options {background:linear-gradient(150deg,#fff 70%,#f0f6ed);border-color:var(--line);box-shadow:0 12px 40px #1a3b2720;border-radius:22px}
+.contact-choice {background:#fafcf8;border-color:#dfe8da;transition:background-color 160ms ease,border-color 160ms ease}
+.contact-choice-icon,.contact-close {background:#edf4e8;color:var(--forest)}
+.contact-options:not([hidden]) {animation:biopep-panel 160ms ease-out}
+.product-page .detail-gallery {background:#f3f6f0;border-color:var(--line);border-radius:18px;box-shadow:none}
+.product-page .detail-price {color:var(--forest)}
+.product-page .availability {background:#f0f3ed;color:#536551}
+.product-page .product-fact-list li {background:#f3f7ef;border-radius:14px}
+.product-page .product-fact-list li>div {border-color:#bfd1b9}
+.product-page .product-fact-list :is(h3,.fact-number) {color:#34523b}
+.product-page .product-facts p {color:#5b6c59;line-height:1.65}
+.chat-shell {color:#263f32}
+.chat-shell section {border-color:var(--line);border-radius:16px;box-shadow:none}
+.chat-shell #auth {background:linear-gradient(150deg,#fff 72%,#f1f7ed);border-color:#d9e5d2}
+.chat-icon {background:#eef5e9;color:var(--forest)}
+.chat-shell a,.chat-shell .chat-back {color:var(--forest)}
+.chat-shell :is(input,textarea,select) {background:#fff;border:1px solid #bdcbbb;border-radius:10px;line-height:1.5;transition:border-color 160ms ease,box-shadow 160ms ease}
+.chat-shell :is(input,textarea,select):focus {border-color:#6c946e;box-shadow:0 0 0 3px #6c946e12}
+.chat-shell button:not(#password-toggle),.chat-shell #login .actions button {min-height:44px;background:var(--forest);color:#fff;border-radius:10px;font-weight:600;transition:background-color 160ms ease,opacity 160ms ease}
+.chat-shell #login .actions #register,.chat-shell .admin-nav [aria-pressed="false"] {background:#f0f5ec;color:#285e47;border-color:#c8d7c0}
+.chat-shell button[aria-pressed="true"] {background:#285e47;outline:none}
+.chat-shell button:disabled {opacity:.65;cursor:wait}
+.chat-shell button:focus-visible {outline:2px solid #447d5f;outline-offset:3px}
+.chat-shell .chat-message {background:#f1f4ee;border-radius:12px 12px 12px 3px;box-shadow:none;line-height:1.55}
+.chat-shell .chat-message.message-own {background:#e4efde;border-radius:12px 12px 3px 12px}
+.chat-shell .chat-message small {color:#5d6e58;font-size:.76rem}
+.chat-message.message-new {animation:biopep-message 180ms ease-out}
+.product-context {background:#edf5e8;color:#3c5b3d;border-radius:12px}
+.inbox-thread {border-color:var(--line);padding-block:14px;gap:12px}
+.thread-details :is(span,small) {color:#61725c}
+#push-panel,.pwa-install {background:#f5f8f0;border-color:#dde6d6;color:#35543b}
+#reply-status:not(:empty),#notice:not(:empty) {background:#edf4e8;color:#38563e;border-radius:10px;animation:biopep-panel 160ms ease-out}
+#reply-status.reply-error {background:#fff2ec;color:#8c3b21}
+[aria-busy="true"] [data-pending] {cursor:wait}
+[data-pending]::after {content:"";display:inline-block;width:12px;height:12px;margin-left:9px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-2px;animation:biopep-spin 700ms linear infinite}
+@media(hover:hover) and (pointer:fine) {
+  .biopep-home .catalog-shelf .product-card:hover {border-color:#b4c9ac;box-shadow:var(--shadow)}
+  .biopep-home .home-primary.button:hover,.button-dark:hover,.catalog-search-bar button:hover,
+  .biopep-home .catalog-shelf .product-price-link:hover,.chat-shell button:not(#password-toggle):not(:disabled):hover {background:#194431;color:#fff}
+}
+@keyframes biopep-panel {from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes biopep-message {from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes biopep-spin {to{transform:rotate(360deg)}}
+@media(max-width:600px) {
+  .chat-shell {margin-top:20px}
+  .chat-shell section {padding:14px}
+  .biopep-home .catalog-category-title {font-size:1.6rem}
+  .biopep-home .catalog-shelf .product-info {padding:14px}
+  .biopep-home .catalog-expanded .product-info {padding:11px}
+  .biopep-home .catalog-expanded h4 {font-size:.98rem}
+}
+@media(prefers-reduced-motion:reduce) {
+  html {scroll-behavior:auto!important}
+  *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+.chat-attachment-tools {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-block:10px}
+.chat-shell #reply #choose-photo {background:#edf4e8;color:#285e47;border:1px solid #c8d7c0}
+#photo-progress {font-size:.85rem;color:var(--muted)}
+#photo-preview {display:flex;align-items:center;gap:12px;margin-block:12px;padding:10px;border:1px solid #dce6d5;background:#f7faf3;border-radius:12px}
+#photo-thumbnail {width:72px;height:72px;flex:none;object-fit:contain;border-radius:8px;background:#fff}
+#photo-preview>div {min-width:0}
+#photo-name {display:block;overflow-wrap:anywhere;font-size:.85rem}
+.chat-shell #reply #remove-photo {background:transparent;color:#476044;text-decoration:underline;font-size:.85rem;padding:6px 0}
+.chat-photo-link {display:block;margin-top:8px;max-width:320px;text-decoration:none!important}
+.chat-photo-link img {display:block;max-height:300px;width:100%;height:auto;aspect-ratio:4/3;max-width:100%;border-radius:9px;background:#fff;object-fit:contain}
+.chat-photo-link span {display:block;margin-top:5px;font-size:.8rem;text-decoration:underline}

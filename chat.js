@@ -78,12 +78,83 @@
     if (text !== undefined) element.textContent = text;
     return element;
   }
+  const photoInput = $('chat-photo');
+  let attachment = null, photoVersion = 0, photoBusy = false;
+  $('choose-photo').textContent = t('Add a photo','Ajouter une photo');
+  $('remove-photo').textContent = t('Remove photo','Retirer la photo');
+  $('photo-thumbnail').alt = t('Photo to send','Photo à envoyer');
+  $('reply').elements.body.placeholder = t('Write a message or add a photo…','Écrivez un message ou ajoutez une photo…');
+  function clearPhoto() {
+    photoVersion++;
+    photoBusy = false;
+    if (attachment) URL.revokeObjectURL(attachment.url);
+    attachment = null;
+    photoInput.value = '';
+    $('photo-preview').hidden = true;
+    $('photo-thumbnail').removeAttribute('src');
+    $('photo-progress').textContent = '';
+  }
+  $('choose-photo').onclick = () => photoInput.click();
+  $('remove-photo').onclick = clearPhoto;
+  photoInput.onchange = async () => {
+    const file = photoInput.files[0];
+    if (!file) return;
+    clearPhoto();
+    const version = photoVersion;
+    photoBusy = true;
+    $('photo-progress').textContent = t('Preparing photo…','Préparation de la photo…');
+    let sourceUrl;
+    try {
+      if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 15_000_000) {
+        throw Error(t('Choose a JPG, PNG or WebP photo up to 15 MB.','Choisissez une photo JPG, PNG ou WebP de 15 Mo maximum.'));
+      }
+      sourceUrl = URL.createObjectURL(file);
+      const image = new Image();
+      image.src = sourceUrl;
+      await image.decode();
+      let prepared = file;
+      if (file.size > 2_000_000 || Math.max(image.naturalWidth,image.naturalHeight) > 1600) {
+        const scale = Math.min(1,1600 / Math.max(image.naturalWidth,image.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1,Math.round(image.naturalWidth*scale));
+        canvas.height = Math.max(1,Math.round(image.naturalHeight*scale));
+        const context = canvas.getContext('2d');
+        context.fillStyle = '#fff';
+        context.fillRect(0,0,canvas.width,canvas.height);
+        context.drawImage(image,0,0,canvas.width,canvas.height);
+        prepared = await new Promise(resolve => canvas.toBlob(resolve,'image/jpeg',.85));
+      }
+      if (!prepared || prepared.size > 2_000_000) throw Error(copy.invalidImage);
+      const encoded = await new Promise((resolve,reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1]);
+        reader.onerror = () => reject(Error(t('Unable to read this photo.','Impossible de lire cette photo.')));
+        reader.readAsDataURL(prepared);
+      });
+      if (version !== photoVersion) return;
+      attachment = {encoded,url:URL.createObjectURL(prepared)};
+      $('photo-thumbnail').src = attachment.url;
+      $('photo-name').textContent = file.name;
+      $('photo-preview').hidden = false;
+      $('photo-progress').textContent = t('Photo ready','Photo prête');
+    } catch(error) {
+      if (version === photoVersion) $('photo-progress').textContent = error.message;
+    } finally {
+      if (sourceUrl) URL.revokeObjectURL(sourceUrl);
+      if (version === photoVersion) photoBusy = false;
+    }
+  };
   function formTask(form, task) {
     form.addEventListener('submit', async event => {
       event.preventDefault();
       const data = Object.fromEntries(new FormData(form));
       const buttons = [...form.querySelectorAll('button')];
+      const controls = [...form.querySelectorAll('input,textarea,select')].filter(control => !control.disabled);
+      const submitter = event.submitter;
+      form.setAttribute('aria-busy','true');
+      submitter?.setAttribute('data-pending','');
       buttons.forEach(button => button.disabled = true);
+      controls.forEach(control => control.disabled = true);
       const replying = form.id === 'reply';
       if (replying) replyFeedback('');
       else notice('');
@@ -91,24 +162,47 @@
         if (replying) replyFeedback(t('Message not sent. Try again. ','Message non envoyé. Réessayez. ') + error.message,true);
         else fail(error);
       }
-      finally { buttons.forEach(button => button.disabled = false); }
+      finally {
+        buttons.forEach(button => button.disabled = false);
+        controls.forEach(control => control.disabled = false);
+        form.removeAttribute('aria-busy');
+        submitter?.removeAttribute('data-pending');
+      }
     });
   }
 
   function showMessages(messages) {
     const snapshot = JSON.stringify(messages);
     if (snapshot === rendered) return;
+    const previousIds = new Set([...$('messages').children].map(item => item.dataset.messageId));
+    const updating = Boolean(rendered);
     rendered = snapshot;
     const list = $('messages');
     list.replaceChildren(...messages.map(message => {
       const item = node('article');
       item.className = 'chat-message' + (message.sender === user.phone ? ' message-own' : ' message-incoming');
+      item.dataset.messageId = String(message.id);
+      if (updating && !previousIds.has(String(message.id))) item.classList.add('message-new');
       const author = message.sender === user.phone ? t('You','Vous') :
         message.sender === message.customer ? message.customer : t('Biopep support','Équipe Biopep');
       const date = new Date(message.created).toLocaleString(fr ? 'fr' : 'en');
       item.append(node('small', author + ' · ' + date));
       if (message.product) item.append(node('div',message.product + (message.product_ref ? ' · ' + message.product_ref : '')));
-      item.append(node('p',message.body));
+      if (message.body) item.append(node('p',message.body));
+      if (message.image_id) {
+        const link = node('a');
+        link.href = '/api/chat-image?id=' + encodeURIComponent(message.image_id);
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.className = 'chat-photo-link';
+        link.setAttribute('aria-label',t('Open photo at full size','Ouvrir la photo en grand'));
+        const image = node('img');
+        image.src = link.href;
+        image.alt = t('Photo attached to the message','Photo jointe au message');
+        image.loading = 'lazy';
+        link.append(image,node('span',t('Open photo','Agrandir la photo')));
+        item.append(link);
+      }
       return item;
     }));
     list.scrollTop = list.scrollHeight;
@@ -147,7 +241,7 @@
         t('Needs reply','À traiter') : t('Handled','Traitée')));
       if (thread.unread) details.append(node('small',thread.unread + t(' unread',' non lu(s)')));
       if (thread.product) details.append(node('p',thread.product));
-      const preview = node('p',thread.preview);
+      const preview = node('p',thread.preview || t('Photo','Photo'));
       preview.className = 'thread-preview';
       details.append(preview,node('small',new Date(thread.last_at).toLocaleString(fr ? 'fr' : 'en')));
       const button = node('button',t('Reply','Répondre'));
@@ -157,6 +251,7 @@
       button.onclick = () => {
         if (active === thread.customer) { $('reply').elements.body.focus(); return; }
         active = thread.customer;
+        clearPhoto();
         $('thread-name').textContent = active;
         $('reply').reset();
         replyFeedback('');
@@ -287,6 +382,7 @@
     clearInterval(timer);
     generation++;
     user = account;
+    clearPhoto();
     const allowed = account.phone && (adminPage ? account.admin : !account.admin);
     $('auth').hidden = Boolean(allowed);
     $('space').hidden = !allowed;
@@ -310,7 +406,7 @@
     }
     if (adminPage) {
       $('reply').querySelector('[data-copy="message"]').textContent = t('Your reply','Ta réponse');
-      $('reply').querySelector('button').textContent = t('Send reply','Envoyer la réponse');
+      $('reply').querySelector('[data-copy="send"]').textContent = t('Send reply','Envoyer la réponse');
       catalog = {};
       showPane('messages');
     }
@@ -331,9 +427,15 @@
   });
   formTask($('reply'), async data => {
     if (!active) return;
-    await api('messages',{customer:active,body:data.body,product:adminPage ? '' : topic,ref:adminPage ? '' : ref});
-    $('reply').reset();
-    replyFeedback(adminPage ? t('Reply sent.','Réponse envoyée.') : t('Message sent.','Message envoyé.'));
+    if (photoBusy) throw Error(t('Wait for the photo to finish preparing.','Attendez la fin de la préparation de la photo.'));
+    if (!data.body.trim() && !attachment) throw Error(t('Write a message or add a photo.','Écrivez un message ou ajoutez une photo.'));
+    const target = active, photo = attachment;
+    await api('messages',{customer:target,body:data.body,picture:photo?.encoded || '',product:adminPage ? '' : topic,ref:adminPage ? '' : ref});
+    if (active === target) {
+      $('reply').reset();
+      clearPhoto();
+      replyFeedback(adminPage ? t('Reply sent.','Réponse envoyée.') : t('Message sent.','Message envoyé.'));
+    }
     await refresh().catch(fail);
   });
   $('logout').onclick = async () => {

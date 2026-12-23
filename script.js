@@ -7,6 +7,7 @@ const results = document.querySelector('#catalog-results');
 const fr = window.biopepFrench;
 const filters = [...document.querySelectorAll('.filter')];
 let catalog = null;
+const railObservers = [];
 const normalize = text => String(text || '').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
 document.querySelector('[for="catalog-query"]').textContent = fr ? 'Rechercher un produit' : 'Find a product';
 search.placeholder = fr ? 'Nom ou référence' : 'Product name or reference';
@@ -14,7 +15,7 @@ const searchForm = search.form;
 searchForm.querySelector('button').textContent = fr ? 'Rechercher' : 'Search';
 searchForm.addEventListener('submit',event => {
   event.preventDefault();
-  if (catalog) renderProducts(catalog);
+  if (catalog) renderProducts(catalog,true);
 });
 search.addEventListener('input', () => { if (catalog) renderProducts(catalog); });
 function setFilter(category) {
@@ -23,14 +24,15 @@ function setFilter(category) {
     filter.classList.toggle('active',selected);
     filter.setAttribute('aria-pressed',String(selected));
   }
-  if (catalog) renderProducts(catalog);
+  if (catalog) renderProducts(catalog,true);
 }
 for (const filter of filters) {
   filter.setAttribute('aria-pressed',String(filter.classList.contains('active')));
   filter.addEventListener('click', () => setFilter(filter.dataset.filter));
 }
 
-function renderProducts(products) {
+function renderProducts(products, animate = false) {
+  railObservers.splice(0).forEach(observer => observer.disconnect());
   const make = (tag, text, className) => {
     const node = document.createElement(tag);
     if (text !== undefined) node.textContent = text;
@@ -65,7 +67,9 @@ function renderProducts(products) {
       else row.scrollBy({left:step,behavior});
     };
     const updateArrow = () => { next.hidden = row.scrollWidth <= row.clientWidth + 2; };
-    new ResizeObserver(updateArrow).observe(row);
+    const observer = new ResizeObserver(updateArrow);
+    observer.observe(row);
+    railObservers.push(observer);
     next.hidden = true;
     rail.append(row,next);
     const heading = make('div',undefined,'catalog-category-heading');
@@ -118,6 +122,10 @@ function renderProducts(products) {
   }
   results.textContent = !count ? (fr ? 'Aucun produit trouvé.' : 'No products found.') : terms.length ? (fr ? count + ' résultat(s)' : count + (count === 1 ? ' result' : ' results')) : '';
   productGrid.replaceChildren(...[...groups.values()].filter(({row}) => row.childElementCount).map(({group}) => group));
+  if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    productGrid.getAnimations().forEach(animation => animation.cancel());
+    productGrid.animate([{opacity:.65},{opacity:1}],{duration:160,easing:'ease-out'});
+  }
 }
 window.biopepTranslatePage();
 fetch('/api/catalog').then(response => {

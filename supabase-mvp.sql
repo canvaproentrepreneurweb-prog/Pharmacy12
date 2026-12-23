@@ -14,6 +14,10 @@ create table if not exists messages (
   created text default to_char(now() at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"')
 );
 create index if not exists biopep_messages_customer_id on messages(customer,id desc);
+alter table messages add column if not exists image_id text not null default '';
+create table if not exists chat_images (
+  id text primary key, customer text references accounts(phone), mime text not null, bytes bytea not null
+);
 create table if not exists reads (
   admin text, customer text, last_id bigint, primary key(admin,customer)
 );
