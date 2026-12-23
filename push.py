@@ -35,20 +35,36 @@ def valid_subscription(value):
             and len(endpoint) <= 3000 and isinstance(keys,dict)
             and all(isinstance(keys.get(k),str) and 10 <= len(keys[k]) <= 200 for k in ('auth','p256dh')))
 
-def deliver(db, customer, product='', only_admin=None):
+def deliver(db, customer, product='', sender_admin=False, only_user=None, only_endpoint=None):
     from pywebpush import webpush, WebPushException
     settings = db.execute('select * from push_settings where id=1').fetchone()
     if not settings:
         return 0
-    rows = list(db.execute('select p.* from push_subscriptions p join accounts a on a.phone=p.admin where a.admin=1' +
-                          (' and p.admin=?' if only_admin else ''), (only_admin,) if only_admin else ()))
+    sql = 'select p.*,a.admin as is_admin from push_subscriptions p join accounts a on a.phone=p.admin where '
+    if only_user:
+        sql += 'p.admin=?'
+        params = [only_user]
+    elif sender_admin:
+        sql += 'p.admin=? and a.admin=0'
+        params = [customer]
+    else:
+        sql += 'a.admin=1'
+        params = []
+    if only_endpoint:
+        sql += ' and p.endpoint=?'
+        params.append(only_endpoint)
+    rows = list(db.execute(sql, params))
     def send(row):
         fr = row['language'] == 'fr'
-        payload = {'title': 'Biopep · ' + ('Notification de test' if only_admin and not customer else 'Nouveau message') if fr else
-                   'Biopep · ' + ('Test notification' if only_admin and not customer else 'New message'),
+        is_admin = bool(row['is_admin'])
+        testing = bool(only_user and not customer)
+        title = ('Notification de test' if testing else 'Nouveau message' if is_admin else 'Nouvelle réponse') if fr else (
+                 'Test notification' if testing else 'New message' if is_admin else 'New reply')
+        payload = {'title': 'Biopep · ' + title,
                    'body': (('Les notifications sont activées.' if fr else 'Notifications are enabled.') if not customer else
-                            customer + (' · ' + product if product else '')),
-                   'url': '/admin' + ('?' + urlencode({'customer':customer}) if customer else ''),
+                            (customer if is_admin else ('L’équipe Biopep vous a répondu' if fr else 'Biopep has replied to you')) +
+                            (' · ' + product if product else '')),
+                   'url': ('/admin' + ('?' + urlencode({'customer':customer}) if customer else '')) if is_admin else '/support.html',
                    'tag': 'biopep-' + (customer or 'test')}
         try:
             webpush(subscription_info=json.loads(row['subscription']), data=json.dumps(payload),

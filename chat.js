@@ -16,7 +16,7 @@
     passwordError:t('Choose a password with at least 8 characters.','Choisis un mot de passe de 8 caractères minimum.'),
     invalidProduct:t('Check the product name, slug, category and price.','Vérifie le nom, le lien, la catégorie et le prix.'),
     invalidImage:t('Choose a JPG, PNG or WebP image up to 2 MB.','Choisissez une image JPG, PNG ou WebP de 2 Mo maximum.'),
-    notFound:t('Not found.','Introuvable.'), offline:t('The local server is unavailable.','Le serveur local est indisponible.')
+    notFound:t('Not found.','Introuvable.'), offline:t('Connection unavailable. Please try again; your draft is preserved.','Connexion indisponible. Réessayez ; votre brouillon est conservé.')
   };
   const adminPage = location.pathname.startsWith('/admin');
   let user, active, timer, generation = 0, rendered = '', catalog = {};
@@ -287,10 +287,10 @@
     clearInterval(timer);
     generation++;
     user = account;
-    if (adminPage) await window.biopepPush?.enter(account);
     const allowed = account.phone && (adminPage ? account.admin : !account.admin);
     $('auth').hidden = Boolean(allowed);
     $('space').hidden = !allowed;
+    window.biopepPush?.enter(allowed ? account : {}).catch(fail);
     if (!allowed) {
       if (account.phone && adminPage) notice(copy.forbidden);
       if (account.admin && !adminPage) location.assign('/admin');
@@ -337,7 +337,7 @@
     await refresh().catch(fail);
   });
   $('logout').onclick = async () => {
-    try { if (adminPage) await window.biopepPush?.signout(); await api('logout',{}); notice(''); await enter({}); } catch (error) { fail(error); }
+    try { await window.biopepPush?.signout(); await api('logout',{}); notice(''); await enter({}); } catch (error) { fail(error); }
   };
   api('me').then(enter).catch(fail);
 })();

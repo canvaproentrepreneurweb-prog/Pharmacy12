@@ -21,7 +21,7 @@ PHONE = re.compile(r'\+[1-9]\d{7,14}', re.ASCII)
 CATALOG = json.loads((ROOT / 'catalog.json').read_text(encoding='utf-8'))
 STATIC = {p.name for p in ROOT.iterdir() if p.suffix in {'.css', '.jpg', '.jpeg', '.png', '.webp', '.svg'}}
 STATIC.update({'index.html', 'product.html', 'admin.html', 'support.html', 'script.js',
-               'product.js', 'contact-menu.js', 'locale.js', 'chat.js', 'push-admin.js', 'sw.js', 'manifest.webmanifest', 'push-icon.svg'})
+               'product.js', 'contact-menu.js', 'locale.js', 'chat.js', 'push-admin.js', 'sw.js', 'manifest.webmanifest', 'client.webmanifest', 'push-icon.svg', 'pwa.js', 'offline.html'})
 MIME = {'.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8',
         '.webmanifest':'application/manifest+json', '.css':'text/css; charset=utf-8', '.jpg':'image/jpeg', '.jpeg':'image/jpeg',
         '.png':'image/png', '.webp':'image/webp', '.svg':'image/svg+xml'}
@@ -229,8 +229,6 @@ class Server(BaseHTTPRequestHandler):
             raise Invalid('credentials', 401)
         is_admin, phone = user['admin'], user['phone']
         if route in {'push-config','push-subscribe','push-unsubscribe','push-test'}:
-            if not is_admin:
-                raise Invalid('forbidden',403)
             if not post and route == 'push-config':
                 setting = db.execute('select public_key from push_settings where id=1').fetchone()
                 return {'publicKey':setting['public_key'] if setting else ''}, None
@@ -247,7 +245,10 @@ class Server(BaseHTTPRequestHandler):
                 return {}, None
             if post and route == 'push-test':
                 from push import deliver
-                return {'sent':deliver(db,'',only_admin=phone)}, None
+                endpoint = field(data,'endpoint',3000)
+                if not endpoint:
+                    raise Invalid('invalid')
+                return {'sent':deliver(db,'',only_user=phone,only_endpoint=endpoint)}, None
             raise Invalid('notFound',404)
         if not post and route == 'threads' and is_admin:
             threads = db.execute("""select m.customer, max(m.id) as latest,
@@ -281,8 +282,11 @@ class Server(BaseHTTPRequestHandler):
                     raise Invalid('invalid')
                 db.execute('insert into messages(customer,sender,body,product,product_ref) values (?,?,?,?,?)',
                            (customer,phone,body,field(data,'product',180),field(data,'ref',150)))
-                if not is_admin:
-                    self.push_message = (customer,field(data,'product',180))
+                product = field(data,'product',180)
+                if not product:
+                    previous = db.execute("select product from messages where customer=? and product<>'' order by id desc limit 1",(customer,)).fetchone()
+                    product = previous['product'] if previous else ''
+                self.push_message = (customer,product,bool(is_admin))
                 return {}, None
             rows = db.execute('select * from messages where customer=? order by id desc limit 200', (customer,))
             return [dict(row) for row in reversed(rows.fetchall())], None
