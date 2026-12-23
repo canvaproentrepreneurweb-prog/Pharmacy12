@@ -128,12 +128,12 @@ class Server(BaseHTTPRequestHandler):
         self.send_data(json.dumps(data, ensure_ascii=False).encode(), 'application/json', status, cookie)
 
     def do_GET(self):
-        self.handle_request(False)
+        self.process_biopep_request(False)
 
     def do_POST(self):
-        self.handle_request(True)
+        self.process_biopep_request(True)
 
-    def handle_request(self, post):
+    def process_biopep_request(self, post):
         url = urlsplit(self.path)
         try:
             if not url.path.startswith('/api/'):

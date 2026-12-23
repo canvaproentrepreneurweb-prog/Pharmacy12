@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from server import Server
 
 class handler(Server):
-    def handle_request(self, post):
+    def process_biopep_request(self, post):
         url = urlsplit(self.path)
         if url.path == '/api/gateway':
             query = parse_qs(url.query)
@@ -20,4 +20,4 @@ class handler(Server):
             else:
                 self.send_json({'error':'notFound'},404)
                 return
-        super().handle_request(post)
+        super().process_biopep_request(post)
