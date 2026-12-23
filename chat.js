@@ -287,6 +287,7 @@
     clearInterval(timer);
     generation++;
     user = account;
+    if (adminPage) await window.biopepPush?.enter(account);
     const allowed = account.phone && (adminPage ? account.admin : !account.admin);
     $('auth').hidden = Boolean(allowed);
     $('space').hidden = !allowed;
@@ -313,6 +314,11 @@
       catalog = {};
       showPane('messages');
     }
+    if (adminPage && /^\+[1-9]\d{7,14}$/.test(params.get('customer') || '')) {
+      active = params.get('customer');
+      $('thread-name').textContent = active;
+      $('conversation').hidden = false;
+    }
     await refresh();
     timer = setInterval(() => refresh().catch(fail), 3500);
   }
@@ -331,7 +337,7 @@
     await refresh().catch(fail);
   });
   $('logout').onclick = async () => {
-    try { await api('logout',{}); notice(''); await enter({}); } catch (error) { fail(error); }
+    try { if (adminPage) await window.biopepPush?.signout(); await api('logout',{}); notice(''); await enter({}); } catch (error) { fail(error); }
   };
   api('me').then(enter).catch(fail);
 })();

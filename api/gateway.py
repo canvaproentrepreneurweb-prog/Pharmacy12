@@ -13,7 +13,7 @@ class handler(Server):
             action = query.pop('_action', [''])[0]
             image = query.pop('_image', [''])[0]
             if action in {'catalog','config','me','login','register','logout','threads',
-                          'thread-status','messages','seen','product'}:
+                          'thread-status','messages','seen','product','push-config','push-subscribe','push-unsubscribe','push-test'}:
                 self.path = '/api/' + action + '?' + urlencode(query, doseq=True)
             elif len(image) == 64 and all(c in '0123456789abcdef' for c in image):
                 self.path = '/catalog-image/' + image

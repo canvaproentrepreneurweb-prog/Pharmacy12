@@ -4,7 +4,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/api/:action(catalog|config|me|login|register|logout|threads|thread-status|messages|seen|product)",
+      "source": "/api/:action(catalog|config|me|login|register|logout|threads|thread-status|messages|seen|product|push-config|push-subscribe|push-unsubscribe|push-test)",
       "destination": "/api/gateway?_action=:action"
     },
     {

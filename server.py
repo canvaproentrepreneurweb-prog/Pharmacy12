@@ -21,9 +21,9 @@ PHONE = re.compile(r'\+[1-9]\d{7,14}', re.ASCII)
 CATALOG = json.loads((ROOT / 'catalog.json').read_text(encoding='utf-8'))
 STATIC = {p.name for p in ROOT.iterdir() if p.suffix in {'.css', '.jpg', '.jpeg', '.png', '.webp', '.svg'}}
 STATIC.update({'index.html', 'product.html', 'admin.html', 'support.html', 'script.js',
-               'product.js', 'contact-menu.js', 'locale.js', 'chat.js'})
+               'product.js', 'contact-menu.js', 'locale.js', 'chat.js', 'push-admin.js', 'sw.js', 'manifest.webmanifest', 'push-icon.svg'})
 MIME = {'.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8',
-        '.css':'text/css; charset=utf-8', '.jpg':'image/jpeg', '.jpeg':'image/jpeg',
+        '.webmanifest':'application/manifest+json', '.css':'text/css; charset=utf-8', '.jpg':'image/jpeg', '.jpeg':'image/jpeg',
         '.png':'image/png', '.webp':'image/webp', '.svg':'image/svg+xml'}
 
 DATABASE_URL = os.environ.get('BIOPEP_DATABASE_URL')
@@ -66,6 +66,8 @@ def init():
     if DATABASE_URL:
         with closing(connect()) as db, db:
             db.execute((ROOT / "supabase-mvp.sql").read_text(encoding="utf-8"))
+            from push import setup
+            setup(db)
         return
     with closing(connect()) as db, db:
         db.executescript("""
@@ -78,6 +80,8 @@ def init():
         create table if not exists product_images(id text primary key, mime text not null, bytes blob not null);
         create table if not exists products(slug text primary key, data text not null);
         """)
+        from push import setup
+        setup(db)
         columns = {row["name"] for row in db.execute("pragma table_info(messages)")}
         if "product_ref" not in columns:
             db.execute("alter table messages add column product_ref text not null default ''")
@@ -153,6 +157,7 @@ class Server(BaseHTTPRequestHandler):
                 self.send_data(file.read_bytes(), MIME[file.suffix])
                 return
 
+            self.push_message = None
             payload = {}
             if post:
                 scheme = 'https' if ON_VERCEL else 'http'
@@ -171,6 +176,14 @@ class Server(BaseHTTPRequestHandler):
                 user = db.execute("""select a.phone, a.admin from accounts a join sessions s using(phone)
                                   where s.token=? and s.expires>?""", (token,int(time.time()))).fetchone()
                 result, cookie = self.api(db, url.path[5:], post, payload, parse_qs(url.query), user, token)
+            if self.push_message:
+                try:
+                    from push import deliver
+                    with closing(connect()) as push_db, push_db:
+                        deliver(push_db, *self.push_message)
+                except Exception:
+                    import logging
+                    logging.exception('Notification failed; message already saved')
             self.send_json(result, cookie=cookie)
         except Invalid as error:
             self.send_json({'error':error.code}, error.status)
@@ -215,6 +228,27 @@ class Server(BaseHTTPRequestHandler):
         if not user:
             raise Invalid('credentials', 401)
         is_admin, phone = user['admin'], user['phone']
+        if route in {'push-config','push-subscribe','push-unsubscribe','push-test'}:
+            if not is_admin:
+                raise Invalid('forbidden',403)
+            if not post and route == 'push-config':
+                setting = db.execute('select public_key from push_settings where id=1').fetchone()
+                return {'publicKey':setting['public_key'] if setting else ''}, None
+            if post and route == 'push-subscribe':
+                from push import valid_subscription
+                subscription = data.get('subscription')
+                if not valid_subscription(subscription):
+                    raise Invalid('invalid')
+                db.execute('insert into push_subscriptions values (?,?,?,?) on conflict(endpoint) do update set admin=excluded.admin,subscription=excluded.subscription,language=excluded.language',
+                           (subscription['endpoint'],phone,json.dumps(subscription),'fr' if data.get('language') == 'fr' else 'en'))
+                return {}, None
+            if post and route == 'push-unsubscribe':
+                db.execute('delete from push_subscriptions where endpoint=? and admin=?',(field(data,'endpoint',3000),phone))
+                return {}, None
+            if post and route == 'push-test':
+                from push import deliver
+                return {'sent':deliver(db,'',only_admin=phone)}, None
+            raise Invalid('notFound',404)
         if not post and route == 'threads' and is_admin:
             threads = db.execute("""select m.customer, max(m.id) as latest,
                  (select body from messages where customer=m.customer order by id desc limit 1) as preview,
@@ -247,6 +281,8 @@ class Server(BaseHTTPRequestHandler):
                     raise Invalid('invalid')
                 db.execute('insert into messages(customer,sender,body,product,product_ref) values (?,?,?,?,?)',
                            (customer,phone,body,field(data,'product',180),field(data,'ref',150)))
+                if not is_admin:
+                    self.push_message = (customer,field(data,'product',180))
                 return {}, None
             rows = db.execute('select * from messages where customer=? order by id desc limit 200', (customer,))
             return [dict(row) for row in reversed(rows.fetchall())], None
